@@ -1,3 +1,5 @@
+import { SHG_PRODUCTS } from "./shg-products";
+
 /**
  * BSGSS Homepage & Website Customizer Configuration
  * Controls section ordering, visibility, collage imagery, live typing headlines, and ambient music soundscapes.
@@ -286,6 +288,29 @@ export type CustomizerVoiceItem = {
   year: number;
 };
 
+export type ShgProductCardConfig = {
+  slug: string;
+  name: string;
+  tag: string;
+  description: string;
+  image: string;
+  leadTime: string;
+  enabled: boolean;
+  featured?: boolean;
+};
+
+export type CustomizerShgProductsConfig = {
+  eyebrow: string;
+  heading: string;
+  badgeLabel: string;
+  glowEnabled: boolean;
+  glowIntensity: number; // 0 to 100
+  glowColor: string; // hex color e.g. "#15803d"
+  textAlign: "center" | "left";
+  showFullDescription: boolean;
+  products: ShgProductCardConfig[];
+};
+
 export type CustomizerSettings = {
   sections: SectionConfig[];
   audio: AmbientAudioConfig;
@@ -304,6 +329,7 @@ export type CustomizerSettings = {
   videos: CustomizerVideoItem[];
   certificate: CustomizerCertificateConfig;
   voices: CustomizerVoiceItem[];
+  shgProducts: CustomizerShgProductsConfig;
 };
 
 export const AMBIENT_TRACK_PRESETS: AmbientTrackPreset[] = [
@@ -1671,4 +1697,19 @@ export const DEFAULT_CUSTOMIZER_SETTINGS: CustomizerSettings = {
     serialPadding: 4,
   },
   voices: [],
+  shgProducts: {
+    eyebrow: "Artisan Catalog",
+    heading: "Made with care, connected to community dignity.",
+    badgeLabel: "Collections Available",
+    glowEnabled: true,
+    glowIntensity: 70,
+    glowColor: "#15803d",
+    textAlign: "center",
+    showFullDescription: true,
+    products: SHG_PRODUCTS.map((p) => ({
+      ...p,
+      enabled: true,
+      featured: false,
+    })),
+  },
 };

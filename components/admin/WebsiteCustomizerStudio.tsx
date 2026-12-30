@@ -32,6 +32,7 @@ import {
   Plus,
   RefreshCw,
   RotateCcw,
+  ShoppingBag,
   Sliders,
   SlidersHorizontal,
   Sparkles,
@@ -62,6 +63,7 @@ import {
 import { cn } from "@/lib/utils/cn";
 import { RenderedCertificatePreview } from "@/components/support/RenderedCertificatePreview";
 import { EasebuzzSettingsPanel } from "@/components/admin/EasebuzzSettingsPanel";
+import { ShgProductsCustomizerPanel } from "@/components/admin/ShgProductsCustomizerPanel";
 import {
   AMBIENT_TRACK_PRESETS,
   DEFAULT_CUSTOMIZER_SETTINGS,
@@ -104,6 +106,7 @@ type CustomizerTabId =
   | "sections"
   | "videos"
   | "voices"
+  | "shg-products"
   | "certificate"
   | "payment"
   | "story"
@@ -128,6 +131,7 @@ export const CUSTOMIZER_MODULES: {
   { id: "payment", label: "Payment Gateway (Easebuzz)", icon: KeyRound, badge: "Easebuzz", category: "DONATIONS" },
   { id: "videos", label: "Video Archives & Films", icon: ListVideo, category: "MEDIA" },
   { id: "voices", label: "Voice of the Village (Audio)", icon: Mic, badge: "Audio", category: "MEDIA" },
+  { id: "shg-products", label: "SHG Products & Glow", icon: ShoppingBag, badge: "Catalog", category: "CONTENT" },
   { id: "sections", label: "Homepage Sections & Order", icon: Layers, category: "STRUCTURE" },
   { id: "story", label: "Our Story & Milestones", icon: Route, category: "CONTENT" },
   { id: "popup", label: "Pop-up Announcements", icon: Bell, category: "ENGAGEMENT" },
@@ -149,6 +153,7 @@ export function WebsiteCustomizerStudio({ initialSettings, initialTab, admin }: 
       "sections",
       "videos",
       "voices",
+      "shg-products",
       "certificate",
       "story",
       "social",
@@ -175,6 +180,7 @@ export function WebsiteCustomizerStudio({ initialSettings, initialTab, admin }: 
         "sections",
         "videos",
         "voices",
+        "shg-products",
         "certificate",
         "story",
         "social",
@@ -6094,6 +6100,14 @@ export function WebsiteCustomizerStudio({ initialSettings, initialTab, admin }: 
             </div>
           </div>
         </div>
+      )}
+
+      {/* TAB: SHG Products & Glow */}
+      {activeTab === "shg-products" && (
+        <ShgProductsCustomizerPanel
+          value={settings.shgProducts || DEFAULT_CUSTOMIZER_SETTINGS.shgProducts}
+          onChange={(next) => setSettings((prev) => ({ ...prev, shgProducts: next }))}
+        />
       )}
       </div>
     </div>

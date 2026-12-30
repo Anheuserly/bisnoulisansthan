@@ -4,6 +4,7 @@ import { getCurrentAdmin } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import { getCustomizerSettings } from "@/lib/customizer/get-customizer-settings";
 import { DEFAULT_CUSTOMIZER_SETTINGS, type CustomizerSettings } from "@/config/customizer";
+import { slugifyProduct } from "@/config/shg-products";
 
 export async function GET() {
   const actor = await getCurrentAdmin();
@@ -352,6 +353,53 @@ export async function POST(request: Request) {
           year: typeof v.year === "number" ? v.year : new Date().getFullYear(),
         }))
       : (current.voices || []),
+    shgProducts: {
+      eyebrow: String(incoming.shgProducts?.eyebrow ?? current.shgProducts.eyebrow ?? "Artisan Catalog").trim(),
+      heading: String(
+        incoming.shgProducts?.heading ??
+          current.shgProducts.heading ??
+          "Made with care, connected to community dignity."
+      ).trim(),
+      badgeLabel: String(
+        incoming.shgProducts?.badgeLabel ?? current.shgProducts.badgeLabel ?? "Collections Available"
+      ).trim(),
+      glowEnabled:
+        incoming.shgProducts?.glowEnabled !== undefined
+          ? Boolean(incoming.shgProducts.glowEnabled)
+          : current.shgProducts.glowEnabled,
+      glowIntensity:
+        typeof incoming.shgProducts?.glowIntensity === "number"
+          ? Math.max(0, Math.min(100, Math.round(incoming.shgProducts.glowIntensity)))
+          : current.shgProducts.glowIntensity,
+      glowColor:
+        typeof incoming.shgProducts?.glowColor === "string" &&
+        /^#[0-9a-fA-F]{6}$/.test(incoming.shgProducts.glowColor.trim())
+          ? incoming.shgProducts.glowColor.trim()
+          : current.shgProducts.glowColor,
+      textAlign: incoming.shgProducts?.textAlign === "left" ? "left" : "center",
+      showFullDescription:
+        incoming.shgProducts?.showFullDescription !== undefined
+          ? Boolean(incoming.shgProducts.showFullDescription)
+          : current.shgProducts.showFullDescription,
+      products: Array.isArray(incoming.shgProducts?.products)
+        ? incoming.shgProducts.products
+            .filter((p) => p && typeof p.name === "string" && p.name.trim().length > 0)
+            .map((p, idx) => {
+              const name = String(p.name).trim();
+              const slug = String(p.slug || slugifyProduct(name) || `product-${idx + 1}`).trim();
+              return {
+                slug,
+                name,
+                tag: String(p.tag || "Handcrafted").trim(),
+                description: String(p.description || "").trim(),
+                image: String(p.image || "/images/bsgss/shg-products/Shawl_01.jpg").trim(),
+                leadTime: String(p.leadTime || "Crafted on Order & Ready Stock").trim(),
+                enabled: p.enabled !== false,
+                featured: Boolean(p.featured),
+              };
+            })
+        : current.shgProducts.products,
+    },
   };
 
   await db.query(
@@ -369,6 +417,7 @@ export async function POST(request: Request) {
     revalidatePath("/about");
     revalidatePath("/about/our-story");
     revalidatePath("/activities/videos");
+    revalidatePath("/activities/shg-products");
     revalidatePath("/stories");
     revalidatePath("/support", "layout");
   } catch (revalidateErr) {

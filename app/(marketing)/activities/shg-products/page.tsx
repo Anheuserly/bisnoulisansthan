@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ShoppingBag } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
-import { ProductInquiryButton } from "@/components/products/ProductInquiryButton";
+import { ShgProductsGrid } from "@/components/products/ShgProductsGrid";
 import { FaqSection } from "@/components/seo/FaqSection";
-import { SHG_PRODUCTS } from "@/config/shg-products";
+import { getCustomizerSettings } from "@/lib/customizer/get-customizer-settings";
 import { buildMetadata, type FaqItem } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
 
 const SHG_FAQS: FaqItem[] = [
   {
@@ -38,7 +40,9 @@ export const metadata: Metadata = buildMetadata({
   path: "/activities/shg-products",
 });
 
-export default function ShgProductsPage() {
+export default async function ShgProductsPage() {
+  const settings = await getCustomizerSettings();
+
   return (
     <>
       <PageHeader
@@ -51,69 +55,7 @@ export default function ShgProductsPage() {
       />
       <div className="pt-8 pb-14 sm:pt-10 sm:pb-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 md:px-8">
-          {/* Current Collection Grid (Borderless, Open Editorial) */}
-          <section>
-            <ScrollReveal direction="up" delay={40}>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between border-b border-line pb-3">
-                <div>
-                  <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.2em] text-brand-700">Artisan Catalog</p>
-                  <h2 className="mt-1 font-display text-xl font-bold text-ink sm:text-2xl">
-                    Made with care, connected to community dignity.
-                  </h2>
-                </div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-brand-700">
-                  <ShoppingBag className="h-4 w-4" />
-                  <span>{SHG_PRODUCTS.length} Collections Available</span>
-                </div>
-              </div>
-            </ScrollReveal>
-
-            <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 gap-4 sm:gap-5">
-              {SHG_PRODUCTS.map((product, idx) => (
-                <ScrollReveal key={product.slug} staggerIndex={idx} direction="up">
-                  <article className="group flex h-full flex-col border-t-2 border-line pt-4 transition hover:border-brand-700">
-                    <Link
-                      href={`/activities/shg-products/${product.slug}`}
-                      className="relative aspect-square overflow-hidden bg-sand-50/70 p-3 rounded-xl border border-line/50 flex items-center justify-center block"
-                    >
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="h-full w-full object-contain transition duration-500 group-hover:scale-105"
-                        loading={idx < 10 ? "eager" : "lazy"}
-                      />
-                      <div className="absolute top-2.5 left-2.5">
-                        <span className="text-[0.625rem] font-bold uppercase tracking-wider text-ink-muted bg-white/95 px-2 py-0.5 rounded-sm shadow-2xs">
-                          {product.tag}
-                        </span>
-                      </div>
-                    </Link>
-
-                    <div className="flex flex-1 flex-col pt-3">
-                      <Link
-                        href={`/activities/shg-products/${product.slug}`}
-                        className="font-display text-sm sm:text-base font-bold text-ink group-hover:text-brand-800 line-clamp-1 hover:underline"
-                      >
-                        {product.name}
-                      </Link>
-                      <p className="mt-1 flex-1 text-xs leading-relaxed text-ink-muted line-clamp-2">
-                        {product.description}
-                      </p>
-
-                      <div className="mt-3 pt-2.5 border-t border-line/60">
-                        <ProductInquiryButton
-                          productName={product.name}
-                          productTag={product.tag}
-                          productImage={product.image}
-                          productSlug={product.slug}
-                        />
-                      </div>
-                    </div>
-                  </article>
-                </ScrollReveal>
-              ))}
-            </div>
-          </section>
+          <ShgProductsGrid config={settings.shgProducts} />
 
           {/* Documentary Workshop Story */}
           <section className="mt-14 sm:mt-18">

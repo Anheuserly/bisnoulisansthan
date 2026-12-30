@@ -118,6 +118,13 @@ export async function getCustomizerSettings(): Promise<CustomizerSettings> {
         voices: Array.isArray(val.voices)
           ? val.voices
           : DEFAULT_CUSTOMIZER_SETTINGS.voices,
+        shgProducts: {
+          ...DEFAULT_CUSTOMIZER_SETTINGS.shgProducts,
+          ...(val.shgProducts || {}),
+          products: Array.isArray(val.shgProducts?.products) && val.shgProducts.products.length > 0
+            ? val.shgProducts.products
+            : DEFAULT_CUSTOMIZER_SETTINGS.shgProducts.products,
+        },
       };
     }
   } catch (err) {

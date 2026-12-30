@@ -7,6 +7,7 @@ import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { ProductInquiryButton } from "@/components/products/ProductInquiryButton";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SHG_PRODUCTS, getProductBySlug } from "@/config/shg-products";
+import { getCustomizerSettings } from "@/lib/customizer/get-customizer-settings";
 import { productJsonLd } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 import { site } from "@/config/site";
@@ -23,7 +24,10 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const settings = await getCustomizerSettings();
+  const product =
+    settings.shgProducts.products.find((p) => p.slug === slug && p.enabled !== false) ||
+    getProductBySlug(slug);
 
   if (!product) {
     return {
@@ -71,13 +75,18 @@ export default async function ProductDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const settings = await getCustomizerSettings();
+  const product =
+    settings.shgProducts.products.find((p) => p.slug === slug && p.enabled !== false) ||
+    getProductBySlug(slug);
 
   if (!product) {
     notFound();
   }
 
-  const otherProducts = SHG_PRODUCTS.filter((p) => p.slug !== product.slug).slice(0, 4);
+  const otherProducts = settings.shgProducts.products
+    .filter((p) => p.slug !== product.slug && p.enabled !== false)
+    .slice(0, 4);
 
   return (
     <>
