@@ -46,6 +46,7 @@ export function ShgProductsCustomizerPanel({
 }) {
   const [search, setSearch] = useState("");
   const [previewSelected, setPreviewSelected] = useState(true);
+  const [previewHovered, setPreviewHovered] = useState(false);
 
   const config = value || DEFAULT_CUSTOMIZER_SETTINGS.shgProducts;
   const products = config.products || [];
@@ -103,8 +104,9 @@ export function ShgProductsCustomizerPanel({
     });
 
   const sampleProduct = products[2] || products[0] || DEFAULT_CUSTOMIZER_SETTINGS.shgProducts.products[0];
+  const previewActive = previewSelected || previewHovered;
   const previewGlowStyle =
-    previewSelected && config.glowEnabled
+    previewActive && config.glowEnabled
       ? {
           borderColor: glowColor,
           boxShadow: `0 0 ${Math.round(14 + (intensity / 100) * 26)}px ${hexToRgba(
@@ -277,6 +279,8 @@ export function ShgProductsCustomizerPanel({
               <div
                 role="button"
                 tabIndex={0}
+                onMouseEnter={() => setPreviewHovered(true)}
+                onMouseLeave={() => setPreviewHovered(false)}
                 onClick={() => setPreviewSelected((v) => !v)}
                 onKeyDown={(e) => {
                   if (e.key === "Enter" || e.key === " ") {
@@ -286,7 +290,7 @@ export function ShgProductsCustomizerPanel({
                 }}
                 style={previewGlowStyle}
                 className={`w-full max-w-[260px] cursor-pointer rounded-2xl border bg-white p-4 transition-all duration-300 ${
-                  previewSelected ? "border-2 scale-[1.01]" : "border-line"
+                  previewActive ? "border-2 scale-[1.01]" : "border-line"
                 }`}
               >
                 <div className="relative aspect-square overflow-hidden rounded-xl border border-line/50 bg-sand-50/70 p-3 flex items-center justify-center">

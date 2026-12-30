@@ -21,6 +21,7 @@ function hexToRgba(hex: string, alpha: number): string {
 export function ShgProductsGrid({ config }: { config: CustomizerShgProductsConfig }) {
   const visibleProducts = (config.products || []).filter((p) => p.enabled !== false);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [hoveredSlug, setHoveredSlug] = useState<string | null>(null);
 
   const isCentered = config.textAlign !== "left";
   const showFull = config.showFullDescription !== false;
@@ -52,8 +53,10 @@ export function ShgProductsGrid({ config }: { config: CustomizerShgProductsConfi
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 sm:gap-6">
         {visibleProducts.map((product, idx) => {
           const isSelected = selectedSlug === product.slug;
+          const isHovered = hoveredSlug === product.slug;
+          const isHighlighted = isSelected || isHovered;
           const cardStyle =
-            isSelected && glowOn
+            isHighlighted && glowOn
               ? {
                   borderColor: glowColor,
                   boxShadow: `0 0 ${Math.round(14 + intensity * 26)}px ${hexToRgba(
@@ -69,6 +72,8 @@ export function ShgProductsGrid({ config }: { config: CustomizerShgProductsConfi
                 role="button"
                 tabIndex={0}
                 aria-pressed={isSelected}
+                onMouseEnter={() => setHoveredSlug(product.slug)}
+                onMouseLeave={() => setHoveredSlug((prev) => (prev === product.slug ? null : prev))}
                 onClick={() =>
                   setSelectedSlug((prev) => (prev === product.slug ? null : product.slug))
                 }
@@ -80,9 +85,9 @@ export function ShgProductsGrid({ config }: { config: CustomizerShgProductsConfi
                 }}
                 style={cardStyle}
                 className={`group flex h-full cursor-pointer flex-col rounded-2xl border bg-white p-4 transition-all duration-300 focus:outline-none ${
-                  isSelected
+                  isHighlighted
                     ? "scale-[1.015] border-2"
-                    : "border-line/70 hover:border-brand-400 hover:shadow-md"
+                    : "border-line/70"
                 }`}
               >
                 <div className="relative aspect-square overflow-hidden rounded-xl border border-line/50 bg-sand-50/70 p-3 flex items-center justify-center">
